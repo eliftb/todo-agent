@@ -30,6 +30,12 @@ paths:
               required: [title]
               properties:
                 title: { $ref: "#/components/schemas/Title" }
+                dueDate: { $ref: "#/components/schemas/DueDate" }
+                priority: { $ref: "#/components/schemas/Priority" }
+                effort: { $ref: "#/components/schemas/Effort" }
+                parentId:
+                  type: string
+                  description: 父任务 id。父任务必须存在且本身不是子任务（只支持一层）
       responses:
         "201":
           description: 新建的任务
@@ -45,7 +51,7 @@ paths:
         schema: { type: string }
     patch:
       operationId: updateTask
-      summary: 修改标题或完成状态
+      summary: 修改标题、完成状态或扩展字段；扩展字段传 null 表示清除
       requestBody:
         required: true
         content:
@@ -57,6 +63,9 @@ paths:
               properties:
                 title: { $ref: "#/components/schemas/Title" }
                 done: { type: boolean }
+                dueDate: { oneOf: [{ $ref: "#/components/schemas/DueDate" }, { type: "null" }] }
+                priority: { oneOf: [{ $ref: "#/components/schemas/Priority" }, { type: "null" }] }
+                effort: { oneOf: [{ $ref: "#/components/schemas/Effort" }, { type: "null" }] }
       responses:
         "200":
           description: 更新后的任务
@@ -67,7 +76,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
     delete:
       operationId: deleteTask
-      summary: 删除一条任务
+      summary: 删除一条任务及其全部子任务
       responses:
         "204":
           description: 删除成功，响应体为空
@@ -86,6 +95,22 @@ components:
         id: { type: string, format: uuid }
         title: { $ref: "#/components/schemas/Title" }
         done: { type: boolean }
+        dueDate: { $ref: "#/components/schemas/DueDate" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        effort: { $ref: "#/components/schemas/Effort" }
+        parentId: { type: string, description: 所属父任务的 id }
+      additionalProperties: true
+      description: 扩展字段均为可选，未设置时不出现在响应中；文件中的其他字段会原样保留
+    DueDate:
+      type: string
+      format: date
+      description: 截止日期，YYYY-MM-DD，必须是真实存在的日期
+    Priority:
+      type: string
+      enum: [high, medium, low]
+    Effort:
+      type: string
+      enum: [small, medium, large]
     Error:
       type: object
       required: [error]
