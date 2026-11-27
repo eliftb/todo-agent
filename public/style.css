@@ -197,3 +197,153 @@ textarea {
   color: #95271e;
   margin: 0 0 8px;
 }
+
+/* ---------- 待办清单面板 ---------- */
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.layout main {
+  flex: 1;
+  min-width: 0;
+}
+.tasks {
+  width: 320px;
+  flex-shrink: 0;
+  border-left: 1px solid #e3e6ed;
+  background: white;
+  overflow-y: auto;
+}
+.tasks-toggle {
+  display: none;
+}
+.tasks-body {
+  padding: 22px 20px;
+}
+.tasks-heading {
+  font-size: 17px;
+  margin: 0 0 14px;
+  letter-spacing: 0;
+}
+.tasks section {
+  margin-bottom: 18px;
+}
+.tasks h2 {
+  font-size: 12px;
+  font-weight: 600;
+  color: #637086;
+  margin: 0 0 6px;
+}
+.tasks h2 span {
+  margin-left: 4px;
+  font-weight: 400;
+}
+.tasks section.late h2 {
+  color: #b3261e;
+}
+.tasks section.soon h2 {
+  color: #a15c00;
+}
+.tasks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tasks li {
+  padding: 7px 0;
+  border-bottom: 1px solid #f0f2f6;
+}
+.tasks li li {
+  border: 0;
+  padding: 4px 0 0 24px;
+}
+.tasks label {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  cursor: pointer;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.tasks input {
+  margin-top: 3px;
+  accent-color: #103ae1;
+}
+.tasks label.done .title {
+  color: #8a94a6;
+  text-decoration: line-through;
+}
+.tasks .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 3px 0 0 24px;
+  font-size: 12px;
+  color: #637086;
+}
+.tasks .meta:empty {
+  display: none;
+}
+.tasks .meta span {
+  background: #f1f3f8;
+  border-radius: 6px;
+  padding: 0 6px;
+}
+.tasks .meta .late {
+  background: #fde8e6;
+  color: #b3261e;
+}
+.tasks .meta .soon {
+  background: #fff1dc;
+  color: #a15c00;
+}
+.tasks .meta .priority.high {
+  background: #fde8e6;
+  color: #b3261e;
+}
+.tasks .empty {
+  font-size: 14px;
+  color: #637086;
+  line-height: 1.6;
+}
+.tasks .link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #637086;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    flex-direction: column-reverse;
+  }
+  .tasks {
+    width: auto;
+    border-left: 0;
+    border-bottom: 1px solid #e3e6ed;
+    max-height: 55dvh;
+  }
+  .tasks-toggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: white;
+    padding: 10px 16px;
+    font-size: 14px;
+    color: #384860;
+  }
+  .tasks-body {
+    display: none;
+    padding: 4px 16px 12px;
+  }
+  .tasks.open .tasks-body {
+    display: block;
+  }
+  .tasks-heading {
+    display: none;
+  }
+}

@@ -96,3 +96,39 @@ test("聊天 API 只将有效的完整对话传给智能体，并返回其回复
   assert.equal(invalid.status, 400);
   assert.deepEqual(conversations, [messages]);
 });
+
+test("任务 API 支持截止日期、优先级、工作量和子任务", async (t) => {
+  const { request } = await startTestApp(t);
+  const parent = await request("POST", "/api/tasks", {
+    title: "搬家",
+    dueDate: "2026-12-01",
+    priority: "high",
+    effort: "large",
+  });
+  assert.equal(parent.status, 201);
+  assert.equal(parent.body.dueDate, "2026-12-01");
+
+  const child = await request("POST", "/api/tasks", { title: "打包", parentId: parent.body.id });
+  assert.equal(child.status, 201);
+  assert.equal(
+    (await request("POST", "/api/tasks", { title: "买纸箱", parentId: child.body.id })).status,
+    400,
+  );
+  assert.equal(
+    (await request("POST", "/api/tasks", { title: "x", parentId: "missing" })).status,
+    400,
+  );
+  assert.equal((await request("POST", "/api/tasks", { title: "x", dueDate: "明天" })).status, 400);
+  assert.equal(
+    (await request("POST", "/api/tasks", { title: "x", priority: "urgent" })).status,
+    400,
+  );
+
+  const cleared = await request("PATCH", "/api/tasks/" + parent.body.id, { dueDate: null });
+  assert.equal(cleared.status, 200);
+  assert.equal("dueDate" in cleared.body, false);
+
+  // 删除父任务会级联删除子任务。
+  assert.equal((await request("DELETE", "/api/tasks/" + parent.body.id)).status, 204);
+  assert.deepEqual((await request("GET", "/api/tasks")).body, []);
+});
